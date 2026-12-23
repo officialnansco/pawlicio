@@ -329,6 +329,8 @@ html,body,button,input{font-family:Baloo,"Arial Rounded MT Bold",system-ui,sans-
 input{background:#fff;color:#1b556c}img,.pc>i,.goal i{forced-color-adjust:none}
 
 a.btn{text-decoration:none;text-align:center}
+
+.oud *{-webkit-text-stroke-width:0!important}.oud :is(.sign,.lv,.btn,.card h2,.panel,.goal,#praise,.chest em,.win h2,.infh,.pts,.lvl,.bo em){text-shadow:0 0 2px #3a1206,0 1px 2px #3a1206,0 -1px 1px #3a1206,1px 0 1px #3a1206,-1px 0 1px #3a1206!important}.oud :is(.sign,.lv,.btn,.panel,.goal,.win h2) *{text-shadow:inherit!important}
 </style></head><body><main id="app"><div id="laad"><b>Pawlicio</b><span>Even laden...</span></div>
 <section id="map" class="screen"><div class="back"></div><div class="stage"><div class="mapin"><div class="mapbg"></div><div class="feest"><div class="straal"></div><img class="slinger" data-s="y_slinger" alt=""><img class="bal b1" data-s="y_balr" alt=""><img class="bal b2" data-s="y_balg" alt=""><img class="bal b3" data-s="y_balb" alt=""><img class="bal b4" data-s="y_baln" alt=""></div><div class="sign"></div><div id="lvs"></div></div>
 <img class="logo" data-s="logo" alt="Pawlicio"><div class="top"><button class="chip c" id="plus" aria-label="Munten"><img data-s="coin" alt=""><span id="coinT"></span><img class="pl" data-s="plus" alt=""></button><button class="round" id="gear" aria-label="Instellingen"><img data-s="gear" alt=""></button><div class="chip"><img data-s="c0" alt=""><span id="lifeT"></span></div></div>
@@ -733,7 +735,7 @@ const CW={};const achtergrond=(wi,breed)=>{const k=wi%20+(breed?'b':'s');if(!CW[
 const mascotte=()=>URLS.mascot;
 
 // ===== OPSLAG =====
-const $=s=>document.querySelector(s),KEY='pawlicioSave1',OUD='crushDeliciousSave1';let TEST=false,realSave='';
+const $=s=>document.querySelector(s),KEY='pawlicioSave1',OUD='crushDeliciousSave1';const TEST=false;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const S=Object.assign({coins:+(store.get('crushDeliciousCoins')||150),unlocked:+(store.get('crushDeliciousUnlocked')||1),stars:{},lives:5,lifeTs:0,inf:0,boost:{hand:3,hammer:3,bomb:3},queue:[],own:{},run:0,luck:0,tries:{},best:{},wins:0,streak:0,lastDay:'',sound:1},JSON.parse(store.get(KEY)||store.get(OUD)||'{}'));
 const save=()=>{if(!TEST)store.set(KEY,JSON.stringify(S))};
@@ -807,8 +809,8 @@ const goalsHtml=(g,start)=>'<div class="goals">'+Object.entries(g).map(([k,v])=>
 const ibg=i=>`style='background-image:${img(ITEM[i][0],ITEM[i][1])}'`;
 const itemsHtml=a=>a.length?'<div class="items">'+[...new Set(a)].map(i=>{const k=a.filter(x=>x===i).length;return `<span><i ${ibg(i)}></i>${k>1?k+'×':''}</span>`}).join('')+'</div>':'';
 // beloning van de game: loopt op zolang je levels in één keer haalt
-function testMode(on){if(on===TEST)return;if(on){save();realSave=JSON.stringify(S);TEST=true;S.unlocked=20000;S.coins=99999;S.inf=Date.now()+9e9;S.boost={hand:9,hammer:9,bomb:9};S.own={s:9,w:9,d:9,d2:9,dog:9,super:9};S.queue=[];S.run=0;S.tries={}}
- else{TEST=false;for(const k in S)delete S[k];Object.assign(S,JSON.parse(realSave));save()}}
+
+
 const LADDER=r=>r<=0?[]:r===1?[S.luck?'w':'s']:r===2?['s','w']:r===3?['d']:['s','w','d'];
 // cadeau voor het volgende level: samen hooguit 3, de sterkste gaan voor
 const MAX3=a=>{const v=['d2','super','d','dog','w','s'];return a.sort((x,y)=>v.indexOf(x)-v.indexOf(y)).slice(0,3)};
@@ -818,6 +820,7 @@ const own=(k,n=1)=>{S.own[k]=(S.own[k]||0)+n};
 let picks={};
 // ===== KAART =====
 let wereldNu=0,laden;
+{const v=+(/Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent)||[])[1];if(v&&v<123)document.documentElement.classList.add('oud')}
 let page=0;
 function map(p){page=Math.max(0,p===undefined?Math.floor((S.unlocked-1)/10):p);if(!TEST)page=Math.min(page,Math.floor((S.unlocked-1)/10)+1);
  const a=page*10+1,w=Math.floor((a-1)/500);
@@ -967,7 +970,7 @@ function daily(){const can=S.lastDay!==day(),st=can?(S.lastDay===day(-1)?S.strea
   save();hud();modal(`<h2>Gekregen!</h2><p>${got.join('<br>')}</p><p>Snacks gaan naar je eigen voorraad. Die zet je in als je een level start.</p><button class="btn" data-a="x">Top!</button>`,{x:close})}})}
 const vol=()=>!!document.fullscreenElement,kanVol=()=>!!document.documentElement.requestFullscreen&&document.fullscreenEnabled,volKnop=()=>kanVol()?`<button class="btn b" data-a="f">Volledig scherm: ${vol()?'aan':'uit'}</button>`:'',volAan=na=>{const p=vol()?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(na,120))};
 function samsung(){if(!/SamsungBrowser/i.test(navigator.userAgent)||S.sb||S.unlocked>5)return;S.sb=1;save();modal(`<h2>Te donker?</h2><p>Samsung Internet kan de kleuren van het spel donkerder maken.</p><p>In Chrome zie je de echte, vrolijke kleuren.</p><a class="btn go" data-a="c" href="intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end">Open in Chrome</a><button class="btn b" data-a="x">Het ziet er goed uit</button>`,{c(){},x:close})}
-function settings(){modal(`<h2>Instellingen</h2>${volKnop()}`+`<button class="btn b" data-a="g">Geluid: ${S.sound?'aan':'uit'}</button><p>Ga naar level<br><input id="gl" type="number" inputmode="numeric" min="1" value="${S.unlocked>10010?1:S.unlocked}"></p><button class="btn b" data-a="l">Toon op de kaart</button><button class="btn b" data-a="t">Testmodus: ${TEST?'aan':'uit'}</button><p>${TEST?'Alle levels en boosters open. Er wordt niets opgeslagen.':'Pawlicio 1.9'}</p><button class="btn" data-a="x">Sluiten</button>`,{f(){volAan(settings)},g(){S.sound=S.sound?0:1;save();settings()},t(){testMode(!TEST);map(TEST?0:undefined);settings()},l(){const n=Math.max(1,+$('#gl').value||1);close();map(Math.floor((n-1)/10))},x:close})}
+function settings(){modal(`<h2>Instellingen</h2>${volKnop()}`+`<button class="btn b" data-a="g">Geluid: ${S.sound?'aan':'uit'}</button><p>Ga naar level<br><input id="gl" type="number" inputmode="numeric" min="1" value="${S.unlocked>10010?1:S.unlocked}"></p><button class="btn b" data-a="l">Toon op de kaart</button><p>${TEST?'Alle levels en boosters open. Er wordt niets opgeslagen.':'Pawlicio 2.0'}</p><button class="btn" data-a="x">Sluiten</button>`,{f(){volAan(settings)},g(){S.sound=S.sound?0:1;save();settings()},l(){const n=Math.max(1,+$('#gl').value||1);close();map(Math.floor((n-1)/10))},x:close})}
 // ===== KNOPPEN =====
 $('#lvs').onclick=e=>{const b=e.target.closest('.lv');if(b){beep(620,.06);intro(+b.dataset.n)}};
 $('#prev').onclick=()=>map(page-1);$('#next').onclick=()=>map(page+1);$('#gear').onclick=settings;$('#plus').onclick=()=>modal(`<h2>Munten</h2><p>Je hebt ${fmt(S.coins)} munten.</p><p>5 munten per gewonnen level<br>+25 bij elk 10e level<br>+100 bij elk 50e level</p><button class="btn" data-a="x">Oké</button>`,{x:close});$('#chest').onclick=daily;$('#pause').onclick=pause;
@@ -975,7 +978,7 @@ document.querySelectorAll('.bo').forEach(b=>b.onclick=()=>tapB(b.dataset.b));
 $('#board').addEventListener('pointerdown',onDown);addEventListener('pointermove',onMove);addEventListener('pointerup',()=>{const d=down;down=null;if(d&&d.tap&&!busy&&!over){pick(null);if(E.tap(...d.p)){beep(520,.07);tip();play()}}});addEventListener('pointercancel',()=>down=null);
 addEventListener('resize',()=>{if(klaar)stage()});let klaar=0;
 $('#hintb').onclick=()=>{if(busy||over)return;const m=E.findMove();if(m)for(const [r,c] of m){const e=els.get(E.g[r][c].id);e.classList.remove('hint');e.offsetWidth;e.classList.add('hint')}beep(620,.06)};
-laden=laadBeelden().then(()=>{klaar=1;if(new URLSearchParams(location.search).has('test'))testMode(true);
+laden=laadBeelden().then(()=>{klaar=1;
 map(TEST?0:undefined);
 stage();$('#laad').remove();samsung()});
 </script></body></html>
